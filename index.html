@@ -232,7 +232,7 @@
       <input id="nameInput" type="text" maxlength="12" autocomplete="off">
       <button id="registerBtn" type="button" data-i18n="register">Register</button>
     </div>
-    <div class="rankHead"><h3 data-i18n="top10">TOP 10</h3><span data-i18n="sessionNote2">This session only</span></div>
+    <div class="rankHead"><h3 data-i18n="top10">全員ランキング</h3><span data-i18n="sessionNote2">This session only</span></div>
     <ol id="rankList"></ol>
     <div class="resultBtns">
       <a id="shareBtn" href="#" target="_blank" rel="noopener"><span aria-hidden="true">𝕏</span><span data-i18n="share">Share result</span></a>
@@ -244,7 +244,7 @@
 
 <div class="overlay" id="rankOverlay">
   <div class="sheet" role="dialog" aria-modal="true">
-    <div class="rankHead" style="margin-top:0"><h3 data-i18n="top10">TOP 10</h3><span data-i18n="sessionNote2">This session only</span></div>
+    <div class="rankHead" style="margin-top:0"><h3 data-i18n="top10">全員ランキング</h3><span data-i18n="sessionNote2">This session only</span></div>
     <ol id="rankList2"></ol>
     <button id="closeRankBtn" type="button" data-i18n="close">Close</button>
   </div>
@@ -265,7 +265,7 @@ en:{phrase:"Just the heat.",subtitle:"Golden Yaki-imo — one sweet potato, hot 
  how1:"Hold: lower into the stones",how2:"Release: lift & cool",how3:"Keep it in the green zone",
  start:"Start roasting",ranking:"Ranking",sessionNote:"Shared ranking — your price competes with every roaster.",sessionNote2:"Shared ranking",
  color:"Color",aroma:"Aroma",fluffy:"Fluffy",burn:"Burn",hold:"HOLD TO ROAST",holdSub:"press & hold anywhere · release to lift",
- price:"PRICE",register:"Register",top10:"TOP 10",share:"Share result",again:"Roast another",close:"Close",
+ price:"PRICE",register:"Register",top10:"全員ランキング",share:"Share result",again:"Roast another",close:"Close",
  ofuse:"☕ Support the stall (OFUSE)",namePh:"Your name",
  stPerfect:"PERFECT HEAT",stGood:"In the zone",stHot:"Too hot!",stBurn:"BURNING!",stCold:"Too cold",stWarm:"Warming up…",
  windHot:"🌬 Gust! The coals flare!",windCold:"🌬 Cold wind! Heat is escaping!",
@@ -279,7 +279,7 @@ ja:{phrase:"火加減だけ。",subtitle:"黄金の石焼き芋 — 芋ひとつ
  how1:"長押し：石に近づける",how2:"離す：持ち上げて冷ます",how3:"緑の適温ゾーンをキープ",
  start:"焼きはじめる",ranking:"ランキング",sessionNote:"共有ランキング — 全国の焼き手とお値段で競えます。",sessionNote2:"共有ランキング",
  color:"焼き色",aroma:"香り",fluffy:"ほくほく",burn:"焦げ",hold:"長押しで焼く",holdSub:"画面のどこでも長押し · 離すと持ち上がる",
- price:"お値段",register:"登録",top10:"TOP 10",share:"結果をシェア",again:"もう一本焼く",close:"閉じる",
+ price:"お値段",register:"登録",top10:"全員ランキング",share:"結果をシェア",again:"もう一本焼く",close:"閉じる",
  ofuse:"☕ 屋台を応援する (OFUSE)",namePh:"名前を入力",
  stPerfect:"完璧な火加減",stGood:"適温ゾーン",stHot:"熱すぎ！",stBurn:"焦げてる！",stCold:"冷めすぎ",stWarm:"温まってきた…",
  windHot:"🌬 突風！炭が燃え上がる！",windCold:"🌬 冷たい風！熱が逃げる！",
@@ -293,7 +293,7 @@ ko:{phrase:"불 조절뿐.",subtitle:"황금 군고구마 — 고구마 하나, 
  how1:"꾹 누르기: 돌에 가까이",how2:"놓기: 들어 올려 식히기",how3:"초록 적온 구간 유지",
  start:"굽기 시작",ranking:"랭킹",sessionNote:"공유 랭킹 — 모두와 가격으로 겨뤄요.",sessionNote2:"공유 랭킹",
  color:"구운 색",aroma:"향",fluffy:"포슬포슬",burn:"탐",hold:"꾹 눌러 굽기",holdSub:"화면 어디든 꾹 누르기 · 놓으면 올라가요",
- price:"가격",register:"등록",top10:"TOP 10",share:"결과 공유",again:"한 개 더 굽기",close:"닫기",
+ price:"가격",register:"등록",top10:"全員ランキング",share:"결과 공유",again:"한 개 더 굽기",close:"닫기",
  ofuse:"☕ 포장마차 응원하기 (OFUSE)",namePh:"이름 입력",
  stPerfect:"완벽한 불 조절",stGood:"적온 구간",stHot:"너무 뜨거워요!",stBurn:"타고 있어요!",stCold:"너무 식었어요",stWarm:"데워지는 중…",
  windHot:"🌬 돌풍! 숯이 타올라요!",windCold:"🌬 찬바람! 열이 빠져나가요!",
@@ -777,14 +777,14 @@ var RANK_GAME='golden-yaki-imo';
 function fetchRanking(){
   var ctrl=('AbortController' in window)?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort();},4500):null;
-  return fetch(RANK_API+'?game='+encodeURIComponent(RANK_GAME)+'&limit=10',
+  return fetch(RANK_API+'?game='+encodeURIComponent(RANK_GAME)+'&limit=100',
       ctrl?{signal:ctrl.signal}:undefined)
     .then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(data){
       var list=Array.isArray(data)?data:(data.scores||data.results||[]);
       sharedRanking=list.filter(function(e){return e&&typeof e.score==='number';})
         .map(function(e){return{name:String(e.name||'—').slice(0,12),price:e.score};})
-        .sort(function(a,b){return b.price-a.price;}).slice(0,10);
+        .sort(function(a,b){return b.price-a.price;}).slice(0,100000);
       renderRankLists();if(lastResult)fillResult(false);
       return sharedRanking;
     })
@@ -792,7 +792,7 @@ function fetchRanking(){
 }
 function displayRanking(){
   if(sharedRanking)return sharedRanking;
-  return ranking.slice().sort(function(a,b){return b.price-a.price;}).slice(0,10);
+  return ranking.slice().sort(function(a,b){return b.price-a.price;}).slice(0,100000);
 }
 function myRank(){
   if(!myEntry)return 0;
@@ -1161,5 +1161,121 @@ if(document.readyState==='complete')setTimeout(animate,30);
 else window.addEventListener('load',function(){setTimeout(animate,30);});
 })();
 </script>
+<!-- maki36 ranking all-players enhancer: 全員分の順位 + 1人1順位(端末ID) -->
+<script>
+(function(){
+  var API='https://maki36-ranking.maiki-kakiuchi210306.workers.dev/scores';
+  var GAME_ID='golden-yaki-imo';
+  // --- 1人1順位: 端末ローカル匿名ID ---
+  var pid=null;
+  try{
+    pid=localStorage.getItem('maki36_player_id');
+    if(!pid){
+      pid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+      localStorage.setItem('maki36_player_id',pid);
+    }
+  }catch(e){}
+  function toast(msg){
+    var d=document.createElement('div');
+    d.textContent=msg;
+    d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:rgba(20,24,32,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.4);pointer-events:none;max-width:92vw;text-align:center';
+    document.body.appendChild(d);
+    setTimeout(function(){d.remove();},3600);
+  }
+  var origFetch=window.fetch;
+  window.fetch=function(url,opts){
+    try{
+      var u=String(url);
+      if(pid&&u.indexOf(API)===0&&opts&&String(opts.method||'').toUpperCase()==='POST'&&typeof opts.body==='string'){
+        var b=JSON.parse(opts.body);
+        if(b&&!b.player_id){ b.player_id=pid; opts=Object.assign({},opts,{body:JSON.stringify(b)}); }
+        return origFetch(url,opts).then(function(res){
+          try{
+            res.clone().json().then(function(d){
+              if(d&&d.ok&&typeof d.rank==='number'){
+                toast(d.updated===false
+                  ? '自己ベスト '+d.best+' のまま（現在 '+d.rank+'位 / 全'+d.total+'人）'
+                  : '記録更新！ 現在 '+d.rank+'位 / 全'+d.total+'人');
+              }
+            }).catch(function(){});
+          }catch(e){}
+          return res;
+        });
+      }
+    }catch(e){}
+    return origFetch(url,opts);
+  };
+  // --- 全員分の順位（無限スクロール/ページング） ---
+  function findList(){
+    var cands=document.querySelectorAll('ol,ul');
+    var best=null;
+    cands.forEach(function(el){
+      var key=(el.id+' '+el.className).toLowerCase();
+      if(key.indexOf('rank')>=0) best=el;
+    });
+    return best;
+  }
+  function esc(s){return String(s==null?'名無し':s).replace(/[<>&"]/g,'');}
+  function setup(){
+    var list=findList();
+    if(!list||list.dataset.allRankReady) return;
+    list.dataset.allRankReady='1';
+    list.style.maxHeight='340px';
+    list.style.overflowY='auto';
+    list.style.webkitOverflowScrolling='touch';
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent='全員分の順位を見る';
+    btn.style.cssText='display:block;margin:8px auto;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;font-size:13px;font-weight:700;cursor:pointer';
+    list.parentNode.insertBefore(btn,list.nextSibling);
+    var loading=false;
+    btn.addEventListener('click',function(){
+      if(loading) return; loading=true;
+      btn.textContent='読み込み中…';
+      var all=[],seen={},offset=0;
+      function page(){
+        return origFetch(API+'?game='+encodeURIComponent(GAME_ID)+'&limit=100&offset='+offset)
+          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+          .then(function(d){
+            var rows=(d&&d.scores)||[];
+            var added=0;
+            rows.forEach(function(r){
+              var k=r.name+'|'+r.score+'|'+r.created_at;
+              if(!seen[k]){seen[k]=1;all.push(r);added++;}
+            });
+            var total=(d&&typeof d.total==='number')?d.total:null;
+            // 旧APIはoffset無視で同じ先頭ページを返すため、重複のみなら打ち切る
+            if(rows.length>=100&&added>0&&(total===null||all.length<total)){
+              offset+=100; return page();
+            }
+            return total;
+          });
+      }
+      page().then(function(total){
+        var myName='';
+        var inp=document.querySelector('input[type="text"],input:not([type])');
+        if(inp) myName=(inp.value||'').trim();
+        list.innerHTML=all.map(function(r,i){
+          var mine=myName&&r.name===myName;
+          return '<li'+(mine?' style="font-weight:800;background:rgba(255,209,102,.25);border-radius:8px"':'')+'>'+
+            '<span>'+(i+1)+'位</span> <span>'+esc(r.name)+'</span> <span>'+esc(r.score)+'</span></li>';
+        }).join('')||'<li>まだ記録がありません</li>';
+        btn.textContent='全'+(total!==null?total:all.length)+'人分の順位（'+all.length+'件表示中）';
+        loading=false;
+      }).catch(function(){
+        btn.textContent='読み込めなかった…もう一度';
+        loading=false;
+      });
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setup);
+  else setup();
+  // 結果画面が後から生成されるゲーム向けに定期チェック（軽量）
+  var tries=0;
+  var iv=setInterval(function(){ setup(); if(++tries>40) clearInterval(iv); },1500);
+})();
+</script>
+
 </body>
 </html>
